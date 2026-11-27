@@ -1,1 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VLIXTV - Web Player</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #0b0e14; color: #fff; min-height: 100vh; }
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: radial-gradient(circle at top, #172236, #0b0e14 70%);
+    }
+    .login-box {
+      width: 100%; max-width: 370px; background: #141923; padding: 32px 24px;
+      border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); text-align: center;
+    }
+    .logo { font-size: 1.9rem; font-weight: 800; letter-spacing: 2px; margin-bottom: 6px; }
+    .logo span { color: #00d2ff; }
+    .sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px; }
+    input {
+      width: 100%; padding: 11px 12px; margin-bottom: 12px; border-radius: 8px;
+      border: 1px solid #2d3748; background: #0b0e14; color: #fff; font-size: 0.95rem;
+    }
+    button.btn {
+      width: 100%; padding: 12px; border: none; border-radius: 8px;
+      background: #00d2ff; color: #05161d; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    }
+    #msg { color: #ff6b6b; font-size: 0.85rem; margin-top: 10px; min-height: 18px; }
 
+    #player-ui { display: none; padding: 16px; max-width: 1100px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+    .channels {
+      background: #141923; border-radius: 12px; padding: 10px;
+      max-height: 75vh; overflow-y: auto; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .ch-item {
+      padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 0.88rem;
+      margin-bottom: 6px; background: rgba(255,255,255,0.03);
+    }
+    .ch-item:hover, .ch-item.active { background: #1e293b; color: #00d2ff; font-weight: 700; }
+    .tv-box { background: #000; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+    video { width: 100%; max-height: 68vh; display: block; background: #000; }
+    .tv-title { padding: 12px 16px; background: #141923; font-size: 0.95rem; }
+
+    @media (max-width: 768px) {
+      .layout { grid-template-columns: 1fr; }
+      .channels { max-height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap" id="login-ui">
+    <div class="login-box">
+      <div class="logo">VLIX<span>TV</span></div>
+      <p class="sub">Entra con tu usuario y contraseña</p>
+      <input type="text" id="user" placeholder="Usuario" />
+      <input type="password" id="pass" placeholder="Contraseña" />
+      <button class="btn" id="btn-entrar" onclick="entrar()">Ver en el navegador</button>
+      <div id="msg"></div>
+    </div>
+  </div>
+
+  <div id="player-ui">
+    <div class="top-bar">
+      <div class="logo" style="font-size:1.4rem;margin:0;">VLIX<span>TV</span></div>
+      <button onclick="location.reload()" style="padding:8px 12px;border-radius:8px;border:none;background:#263042;color:#fff;cursor:pointer;">Salir</button>
+    </div>
+    <div class="layout">
+      <div class="channels" id="lista-canales"></div>
+      <div class="tv-box">
+        <video id="video" controls autoplay playsinline></video>
+        <div class="tv-title" id="titulo-canal">Elige un canal de la lista</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SERVIDOR = "https://asb.lat:80";
+
+    let creds = { u: "", p: "" };
+    let hls = null;
+
+    async function entrar() {
+      const u = document.getElementById("user").value.trim();
+      const p = document.getElementById("pass").value.trim();
+      const msg = document.getElementById("msg");
+      if (!u || !p) { msg.textContent = "Escribe tu usuario y contraseña."; return; }
+
+      msg.textContent = "Conectando...";
+      try {
+        const r = await fetch(`${SERVIDOR}/player_api.php?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`);
+        const data = await r.json();
+        if (data.user_info && data.user_info.auth === 1) {
+          creds = { u, p };
+          document.getElementById("login-ui").style.display = "none";
+          document.getElementById("player-ui").style.display = "block";
+          cargarCanales();
+        } else {
+          msg.textContent = "Datos incorrectos o cuenta vencida.";
+        }
+      } catch (e) {
+        msg.textContent = "El navegador bloqueó la conexión (revisa HTTPS o CORS del servidor).";
+      }
+    }
+
+    async function cargarCanales() {
+      const r = await fetch(`${SERVIDOR}/player_api.php?username=${encodeURIComponent(creds.u)}&password=${encodeURIComponent(creds.p)}&action=get_live_streams`);
+      const canales = await r.json();
+      const cont = document.getElementById("lista-canales");
+      cont.innerHTML = "";
+      (canales || []).slice(0, 200).forEach(ch => {
+        const div = document.createElement("div");
+        div.className = "ch-item";
+        div.textContent = ch.name;
+        div.onclick = () => playCanal(ch, div);
+        cont.appendChild(div);
+      });
+    }
+
+    function playCanal(ch, el) {
+      document.querySelectorAll(".ch-item").forEach(x => x.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("titulo-canal").textContent = ch.name;
+
+      const url = `${SERVIDOR}/live/${encodeURIComponent(creds.u)}/${encodeURIComponent(creds.p)}/${ch.stream_id}.m3u8`;
+      const video = document.getElementById("video");
+      if (hls) { hls.destroy(); }
+
+      if (Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
+      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = url;
+        video.play();
+      }
+    }
+  </script>
+</body>
+</html>
