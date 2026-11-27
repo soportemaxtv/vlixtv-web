@@ -31,7 +31,13 @@
 
     #player-ui { display: none; padding: 16px; max-width: 1150px; margin: 0 auto; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .layout { display: grid; grid-template-columns: 310px 1fr; gap: 16px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .tab-btn {
+      flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid #2d3748;
+      background: #0b0e14; color: #cbd5e1; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: #00d2ff; color: #05161d; border-color: #00d2ff; }
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
     .sidebar {
       background: #141923; border-radius: 12px; padding: 12px;
       border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; max-height: 78vh;
@@ -50,7 +56,7 @@
 
     @media (max-width: 768px) {
       .layout { grid-template-columns: 1fr; }
-      .sidebar { max-height: 360px; }
+      .sidebar { max-height: 380px; }
     }
   </style>
 </head>
@@ -73,16 +79,21 @@
     </div>
     <div class="layout">
       <div class="sidebar">
-        <select id="filtro-cat" onchange="renderCanales()">
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-live" onclick="cambiarSeccion('live')">Canales</button>
+          <button class="tab-btn" id="tab-vod" onclick="cambiarSeccion('vod')">Películas</button>
+          <button class="tab-btn" id="tab-series" onclick="cambiarSeccion('series')">Series</button>
+        </div>
+        <select id="filtro-cat" onchange="renderLista()">
           <option value="ALL">Todas las categorías</option>
         </select>
-        <input type="text" id="buscar-canal" placeholder="Buscar canal..." oninput="renderCanales()" />
-        <div class="count-info" id="info-canales">Cargando...</div>
-        <div class="channels" id="lista-canales"></div>
+        <input type="text" id="buscar-item" placeholder="Buscar..." oninput="renderLista()" />
+        <div class="count-info" id="info-lista">Cargando...</div>
+        <div class="channels" id="lista-items"></div>
       </div>
       <div class="tv-box">
         <video id="video" controls autoplay playsinline></video>
-        <div class="tv-title" id="titulo-canal">Elige un canal de la lista</div>
+        <div class="tv-title" id="titulo-item">Elige un elemento de la lista</div>
       </div>
     </div>
   </div>
@@ -92,7 +103,12 @@
 
     let creds = { u: "", p: "" };
     let hls = null;
-    let todosCanales = [];
+    let seccionActual = "live";
+    let cache = {
+      live: { cats: [], items: [] },
+      vod: { cats: [], items: [] },
+      series: { cats: [], items: [] }
+    };
 
     async function entrar() {
       const u = document.getElementById("user").value.trim();
@@ -108,8 +124,7 @@
           creds = { u, p };
           document.getElementById("login-ui").style.display = "none";
           document.getElementById("player-ui").style.display = "block";
-          await cargarCategorias();
-          await cargarCanales();
+          await cargarSeccion("live");
         } else {
           msg.textContent = "Datos incorrectos o cuenta vencida.";
         }
@@ -118,71 +133,125 @@
       }
     }
 
-    async function cargarCategorias() {
+    async function cambiarSeccion(sec) {
+      seccionActual = sec;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`tab-${sec}`).classList.add("active");
+      document.getElementById("buscar-item").value = "";
+      await cargarSeccion(sec);
+    }
+
+    async function cargarSeccion(sec) {
+      const info = document.getElementById("info-lista");
+      const cont = document.getElementById("lista-items");
+      info.textContent = "Cargando...";
+      cont.innerHTML = "";
+
+      const actionCat = sec === "live" ? "get_live_categories" : sec === "vod" ? "get_vod_categories" : "get_series_categories";
+      const actionItems = sec === "live" ? "get_live_streams" : sec === "vod" ? "get_vod_streams" : "get_series";
+
       try {
-        const r = await fetch(`${SERVIDOR}/player_api.php?username=${encodeURIComponent(creds.u)}&password=${encodeURIComponent(creds.p)}&action=get_live_categories`);
-        const cats = await r.json();
-        const select = document.getElementById("filtro-cat");
-        select.innerHTML = '<option value="ALL">Todas las categorías</option>';
-        if (Array.isArray(cats)) {
-          cats.forEach(c => {
-            const opt = document.createElement("option");
-            opt.value = String(c.category_id);
-            opt.textContent = c.category_name;
-            select.appendChild(opt);
-          });
+        if (!cache[sec].cats.length) {
+          const rc = await fetch(`${SERVIDOR}/player_api.php?username=${encodeURIComponent(creds.u)}&password=${encodeURIComponent(creds.p)}&action=${actionCat}`);
+          const cats = await rc.json();
+          cache[sec].cats = Array.isArray(cats) ? cats : [];
         }
-      } catch (e) {}
+        if (!cache[sec].items.length) {
+          const ri = await fetch(`${SERVIDOR}/player_api.php?username=${encodeURIComponent(creds.u)}&password=${encodeURIComponent(creds.p)}&action=${actionItems}`);
+          const items = await ri.json();
+          cache[sec].items = Array.isArray(items) ? items : [];
+        }
+      } catch (e) {
+        info.textContent = "No se pudo cargar esta sección.";
+        return;
+      }
+
+      const select = document.getElementById("filtro-cat");
+      select.innerHTML = '<option value="ALL">Todas las categorías</option>';
+      cache[sec].cats.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = String(c.category_id);
+        opt.textContent = c.category_name;
+        select.appendChild(opt);
+      });
+
+      renderLista();
     }
 
-    async function cargarCanales() {
-      const r = await fetch(`${SERVIDOR}/player_api.php?username=${encodeURIComponent(creds.u)}&password=${encodeURIComponent(creds.p)}&action=get_live_streams`);
-      const canales = await r.json();
-      todosCanales = Array.isArray(canales) ? canales : [];
-      renderCanales();
-    }
-
-    function renderCanales() {
+    function renderLista() {
       const cat = document.getElementById("filtro-cat").value;
-      const q = document.getElementById("buscar-canal").value.trim().toLowerCase();
-      const cont = document.getElementById("lista-canales");
-      const info = document.getElementById("info-canales");
+      const q = document.getElementById("buscar-item").value.trim().toLowerCase();
+      const cont = document.getElementById("lista-items");
+      const info = document.getElementById("info-lista");
+      const items = cache[seccionActual].items;
 
-      const filtrados = todosCanales.filter(ch => {
-        const coincideCat = (cat === "ALL") || (String(ch.category_id) === cat);
-        const coincideTexto = !q || String(ch.name || "").toLowerCase().includes(q);
+      const filtrados = items.filter(it => {
+        const nombre = it.name || it.title || "";
+        const coincideCat = (cat === "ALL") || (String(it.category_id) === cat);
+        const coincideTexto = !q || String(nombre).toLowerCase().includes(q);
         return coincideCat && coincideTexto;
       });
 
-      info.textContent = `Mostrando ${filtrados.length} de ${todosCanales.length} canales`;
+      info.textContent = `Mostrando ${filtrados.length} de ${items.length}`;
       cont.innerHTML = "";
 
-      filtrados.forEach(ch => {
+      filtrados.forEach(it => {
+        const nombre = it.name || it.title || "Sin nombre";
         const div = document.createElement("div");
         div.className = "ch-item";
-        div.textContent = ch.name;
-        div.onclick = () => playCanal(ch, div);
+        div.textContent = nombre;
+        div.onclick = () => seleccionarItem(it, nombre, div);
         cont.appendChild(div);
       });
     }
 
-    function playCanal(ch, el) {
+    async function seleccionarItem(it, nombre, el) {
       document.querySelectorAll(".ch-item").forEach(x => x.classList.remove("active"));
       el.classList.add("active");
-      document.getElementById("titulo-canal").textContent = ch.name;
+      document.getElementById("titulo-item").textContent = nombre;
 
-      const url = `${SERVIDOR}/live/${encodeURIComponent(creds.u)}/${encodeURIComponent(creds.p)}/${ch.stream_id}.m3u8`;
+      if (seccionActual === "live") {
+        const url = `${SERVIDOR}/live/${encodeURIComponent(creds.u)}/${encodeURIComponent(creds.p)}/${it.stream_id}.m3u8`;
+        reproducirUrl(url);
+      } else if (seccionActual === "vod") {
+        const ext = it.container_extension || "mp4";
+        const url = `${SERVIDOR}/movie/${encodeURIComponent(creds.u)}/${encodeURIComponent(creds.p)}/${it.stream_id}.${ext}`;
+        reproducirUrl(url);
+      } else if (seccionActual === "series") {
+        const info = document.getElementById("info-lista");
+        info.textContent = "Cargando episodios...";
+        try {
+          const r = await fetch(`${SERVIDOR}/player_api.php?username=${encodeURIComponent(creds.u)}&password=${encodeURIComponent(creds.p)}&action=get_series_info&series_id=${encodeURIComponent(it.series_id)}`);
+          const data = await r.json();
+          const eps = data && data.episodes ? Object.values(data.episodes).flat() : [];
+          if (!eps.length) {
+            document.getElementById("titulo-item").textContent = `${nombre} (sin episodios disponibles)`;
+            return;
+          }
+          const ep = eps[0];
+          const ext = ep.container_extension || "mp4";
+          const url = `${SERVIDOR}/series/${encodeURIComponent(creds.u)}/${encodeURIComponent(creds.p)}/${ep.id}.${ext}`;
+          document.getElementById("titulo-item").textContent = `${nombre} - ${ep.title || "Episodio 1"}`;
+          reproducirUrl(url);
+          info.textContent = `Episodios en serie: ${eps.length}`;
+        } catch (e) {
+          document.getElementById("titulo-item").textContent = `${nombre} (error al cargar episodios)`;
+        }
+      }
+    }
+
+    function reproducirUrl(url) {
       const video = document.getElementById("video");
-      if (hls) { hls.destroy(); }
+      if (hls) { hls.destroy(); hls = null; }
 
-      if (Hls.isSupported()) {
+      if (url.includes(".m3u8") && Hls.isSupported()) {
         hls = new Hls();
         hls.loadSource(url);
         hls.attachMedia(video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
-      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      } else {
         video.src = url;
-        video.play();
+        video.play().catch(() => {});
       }
     }
   </script>
