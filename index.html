@@ -209,10 +209,11 @@
     }
     .live-name { font-size: 1.15rem; font-weight: 800; }
     .live-sub { font-size: 0.78rem; color: #4ade80; margin-top: 2px; }
-    .btn-group { display: flex; gap: 8px; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-ghost {
       padding: 8px 12px; border-radius: 8px; border: 1px solid #2b3648; background: var(--panel-2);
-      color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      color: #fff; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-ghost.active { border-color: var(--accent); color: #fca5a5; background: rgba(239,68,68,0.14); }
     .live-foot {
@@ -299,8 +300,8 @@
     /* REPRODUCTOR AMPLIO */
     .player-stage-view { display: none; flex: 1; flex-direction: column; background: #07090d; height: calc(100vh - 56px); }
     .stage-top {
-      height: 50px; padding: 0 16px; background: #0e131b; border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 50px; padding: 8px 16px; background: #0e131b; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .stage-video-wrap {
       flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px;
@@ -309,7 +310,7 @@
       width: 100%; height: 100%; max-height: 100%; border-radius: 10px; background: #000; object-fit: contain;
     }
     .stage-status {
-      padding: 8px 16px; font-size: 0.8rem; color: var(--muted); background: #0e131b;
+      padding: 9px 16px; font-size: 0.82rem; color: var(--muted); background: #0e131b;
       border-top: 1px solid var(--line);
     }
     .stage-status.err { color: #f87171; }
@@ -545,10 +546,13 @@
               <button class="btn-ghost" onclick="cerrarReproductorAmplio()">← Volver</button>
               <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="stage-title">Reproduciendo</strong>
             </div>
-            <button class="btn-ghost" onclick="toggleFullscreen('stage-video')">⛶ Ampliar</button>
+            <div class="btn-group">
+              <a class="btn-ghost" id="stage-ext-link" href="#" target="_blank" rel="noopener noreferrer">↗ Abrir enlace directo</a>
+              <button class="btn-ghost" onclick="toggleFullscreen('stage-video')">⛶ Ampliar</button>
+            </div>
           </div>
           <div class="stage-video-wrap">
-            <video id="stage-video" controls autoplay playsinline></video>
+            <video id="stage-video" controls autoplay playsinline preload="metadata"></video>
           </div>
           <div class="stage-status" id="stage-status">Listo.</div>
         </section>
@@ -594,9 +598,15 @@
     liveVideo.addEventListener("error", () => {
       document.getElementById("live-current-status").textContent = "No se pudo reproducir este canal en el navegador";
     });
+
     stageVideo.addEventListener("error", () => {
       const st = document.getElementById("stage-status");
-      st.textContent = "El navegador no pudo reproducir este archivo o formato (prueba otro título o formato).";
+      const code = stageVideo.error ? stageVideo.error.code : 0;
+      let motivo = "El navegador no pudo decodificar este archivo o códec (por ejemplo HEVC/AC3 en {HDTS}) o el servidor bloqueó/redirigió el flujo.";
+      if (code === 2) motivo = "Error de red al intentar leer el archivo de video desde el servidor.";
+      if (code === 3) motivo = "Error al decodificar el video/audio en el navegador.";
+      if (code === 4) motivo = "Formato o códec no compatible con el reproductor HTML5 del navegador.";
+      st.textContent = `${motivo} Usa "Abrir enlace directo" para probarlo fuera del reproductor web.`;
       st.className = "stage-status err";
     });
 
@@ -1192,8 +1202,14 @@
       if (tipo === "vod") {
         seriesWrap.style.display = "none";
         playBtn.style.display = "inline-block";
-        playBtn.onclick = () => {
-          const ext = item.container_extension || "mp4";
+        playBtn.onclick = async () => {
+          let ext = item.container_extension || "mp4";
+          try {
+            const info = await apiGet("get_vod_info", `&vod_id=${encodeURIComponent(item.stream_id)}`);
+            if (info && info.movie_data && info.movie_data.container_extension) {
+              ext = info.movie_data.container_extension;
+            }
+          } catch (_e) {}
           const url = `${SERVIDOR}/movie/${encodeURIComponent(creds.u)}/${encodeURIComponent(creds.p)}/${item.stream_id}.${ext}`;
           abrirReproductorAmplio(nombre, url);
         };
@@ -1327,9 +1343,10 @@
       document.getElementById("view-player").style.display = "flex";
       document.getElementById("top-title").textContent = "Reproductor";
       document.getElementById("stage-title").textContent = titulo;
+      document.getElementById("stage-ext-link").href = url;
 
       const st = document.getElementById("stage-status");
-      st.textContent = "Cargando reproducción...";
+      st.textContent = "Solicitando flujo de video al servidor...";
       st.className = "stage-status";
 
       if (hlsStage) { hlsStage.destroy(); hlsStage = null; }
@@ -1345,13 +1362,25 @@
           st.textContent = "Reproduciendo...";
           stageVideo.play().catch(() => {});
         });
+        hlsStage.on(Hls.Events.ERROR, (_ev, data) => {
+          if (data.fatal) {
+            st.textContent = "No se pudo reproducir el flujo HLS en el navegador. Prueba con 'Abrir enlace directo'.";
+            st.className = "stage-status err";
+          }
+        });
       } else {
         stageVideo.src = url;
-        stageVideo.play().then(() => {
+        stageVideo.onplaying = () => {
           st.textContent = "Reproduciendo...";
-        }).catch(() => {
-          st.textContent = "Si no inicia o no tiene audio/imagen, el formato del archivo no es compatible con el navegador.";
-          st.className = "stage-status err";
+          st.className = "stage-status";
+        };
+        stageVideo.play().catch(() => {
+          setTimeout(() => {
+            if (stageVideo.paused && stageVideo.readyState === 0) {
+              st.textContent = "El navegador no pudo iniciar el video (posible códec no compatible en web o bloqueo del enlace). Usa 'Abrir enlace directo'.";
+              st.className = "stage-status err";
+            }
+          }, 2500);
         });
       }
     }
