@@ -52,21 +52,19 @@
     .app-shell { display: flex; min-height: 100vh; }
 
     .left-nav {
-      width: 84px; flex-shrink: 0; background: #0d1118; border-right: 1px solid var(--line);
+      width: 82px; flex-shrink: 0; background: #0d1118; border-right: 1px solid var(--line);
       display: flex; flex-direction: column; align-items: center; padding: 14px 6px; gap: 6px;
       overflow-y: auto;
-    }
-    .nav-logo {
-      width: 48px; height: 48px; border-radius: 12px; background: rgba(239,68,68,0.14);
-      color: var(--accent); display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 1.15rem; margin-bottom: 10px; flex-shrink: 0;
     }
     .nav-btn {
       width: 100%; padding: 10px 4px; border-radius: 10px; border: none; background: transparent;
       color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center;
-      gap: 4px; font-size: 0.72rem; font-weight: 600; flex-shrink: 0;
+      gap: 5px; font-size: 0.72rem; font-weight: 600; flex-shrink: 0;
     }
-    .nav-btn svg { width: 20px; height: 20px; fill: currentColor; }
+    .nav-btn svg {
+      width: 21px; height: 21px; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
     .nav-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
     .nav-btn.active { background: rgba(239,68,68,0.16); color: var(--accent); }
     .nav-spacer { flex: 1; }
@@ -85,11 +83,11 @@
     }
     .header-right { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 10px; }
 
-    /* INICIO */
+    /* INICIO & CUENTA */
     .home-view { padding: 28px 24px; display: none; overflow-y: auto; flex: 1; }
     .home-hero {
-      max-width: 720px; margin: 24px auto; text-align: center; background: var(--panel);
-      border: 1px solid var(--line); border-radius: 16px; padding: 36px 24px;
+      max-width: 720px; margin: 20px auto; text-align: center; background: var(--panel);
+      border: 1px solid var(--line); border-radius: 16px; padding: 34px 24px;
     }
     .home-check {
       width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 14px;
@@ -105,6 +103,19 @@
     .stat-card:hover { border-color: rgba(255,255,255,0.22); }
     .stat-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
     .stat-val { font-size: 1.15rem; font-weight: 800; }
+
+    .account-card {
+      max-width: 680px; margin: 20px auto; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 16px; padding: 26px;
+    }
+    .account-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px;
+    }
+    .acc-item {
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+    }
+    .acc-k { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .acc-v { font-size: 1rem; font-weight: 700; word-break: break-word; }
 
     /* BARRAS LATERALES */
     .live-view, .vod-view { display: none; flex: 1; height: calc(100vh - 56px); min-height: 0; }
@@ -309,7 +320,7 @@
         width: 100%; max-height: 240px; height: 240px; border-right: none; border-bottom: 1px solid var(--line);
       }
       .detail-hero { grid-template-columns: 1fr; }
-      .home-stats { grid-template-columns: 1fr; }
+      .home-stats, .account-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -330,30 +341,37 @@
   <div id="app-ui">
     <div class="app-shell">
       <aside class="left-nav">
-        <div class="nav-logo">V</div>
         <button class="nav-btn active" id="nav-home" onclick="irSeccion('home')">
-          <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
           <span>Inicio</span>
         </button>
+        <button class="nav-btn" id="nav-favs" onclick="irSeccion('favs')">
+          <svg viewBox="0 0 24 24"><path d="M12 20.5l-1.45-1.32C5.4 14.56 2 11.48 2 7.7 2 4.62 4.42 2.2 7.5 2.2c1.74 0 3.41.81 4.5 2.09C13.09 3.01 14.76 2.2 16.5 2.2 19.58 2.2 22 4.62 22 7.7c0 3.78-3.4 6.86-8.55 11.48L12 20.5z"/></svg>
+          <span>Favoritos</span>
+        </button>
         <button class="nav-btn" id="nav-live" onclick="irSeccion('live')">
-          <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-          <span>TV en vivo</span>
+          <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 2l4 4 4-4"/></svg>
+          <span>TV</span>
         </button>
         <button class="nav-btn" id="nav-vod" onclick="irSeccion('vod')">
-          <svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
-          <span>Películas</span>
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4"/></svg>
+          <span>Pelis</span>
         </button>
         <button class="nav-btn" id="nav-series" onclick="irSeccion('series')">
-          <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M10 8l5 2.5-5 2.5V8zM8 21h8"/></svg>
           <span>Series</span>
         </button>
-        <button class="nav-btn" id="nav-favs" onclick="irSeccion('favs')">
-          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-          <span>Favoritos</span>
+        <button class="nav-btn" id="nav-account" onclick="irSeccion('account')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+          <span>Cuenta</span>
+        </button>
+        <button class="nav-btn" id="nav-reload" onclick="recargarListas()">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8m0-5v5h-5"/></svg>
+          <span>Recargar</span>
         </button>
         <div class="nav-spacer"></div>
         <button class="nav-btn" onclick="location.reload()">
-          <svg viewBox="0 0 24 24"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
           <span>Salir</span>
         </button>
       </aside>
@@ -375,17 +393,47 @@
             <p class="sub" style="margin-top:6px;">Elige una sección en el menú lateral para cargar su catálogo al instante.</p>
             <div class="home-stats">
               <div class="stat-card" onclick="irSeccion('live')">
-                <div class="stat-label">Canales en vivo</div>
+                <div class="stat-label">TV en vivo</div>
                 <div class="stat-val" id="stat-live">Abrir TV →</div>
               </div>
               <div class="stat-card" onclick="irSeccion('vod')">
                 <div class="stat-label">Películas</div>
-                <div class="stat-val" id="stat-vod">Abrir VOD →</div>
+                <div class="stat-val" id="stat-vod">Abrir Pelis →</div>
               </div>
               <div class="stat-card" onclick="irSeccion('series')">
                 <div class="stat-label">Series</div>
                 <div class="stat-val" id="stat-series">Abrir Series →</div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CUENTA -->
+        <section class="home-view" id="view-account">
+          <div class="account-card">
+            <h2 style="margin-bottom:4px;">Información de cuenta</h2>
+            <p class="sub" style="margin-bottom:0;">Datos devueltos por el servidor para tu sesión actual.</p>
+            <div class="account-grid">
+              <div class="acc-item">
+                <div class="acc-k">Usuario</div>
+                <div class="acc-v" id="acc-user">-</div>
+              </div>
+              <div class="acc-item">
+                <div class="acc-k">Estado</div>
+                <div class="acc-v" id="acc-status">-</div>
+              </div>
+              <div class="acc-item">
+                <div class="acc-k">Vencimiento</div>
+                <div class="acc-v" id="acc-exp">-</div>
+              </div>
+              <div class="acc-item">
+                <div class="acc-k">Conexiones</div>
+                <div class="acc-v" id="acc-conn">-</div>
+              </div>
+            </div>
+            <div class="btn-group" style="margin-top:18px;">
+              <button class="btn-ghost" onclick="recargarListas()">↻ Recargar listas</button>
+              <button class="btn-ghost" onclick="location.reload()">Cerrar sesión</button>
             </div>
           </div>
         </section>
@@ -513,6 +561,7 @@
     const LOTE_INICIAL = 60;
 
     let creds = { u: "", p: "" };
+    let userInfoData = null;
     let hlsLive = null;
     let hlsStage = null;
     let seccionActual = "home";
@@ -548,4 +597,782 @@
     stageVideo.addEventListener("error", () => {
       const st = document.getElementById("stage-status");
       st.textContent = "El navegador no pudo reproducir este archivo o formato (prueba otro título o formato).";
-      st.
+      st.className = "stage-status err";
+    });
+
+    function limpiarUrlImagen(raw) {
+      if (!raw || typeof raw !== "string") return "";
+      let u = raw.trim();
+      if (!u) return "";
+      if (u.startsWith("http://")) u = "https://" + u.slice(7);
+      return u;
+    }
+
+    async function apiGet(action, extraParams = "") {
+      const url = `${SERVIDOR}/player_api.php?username=${encodeURIComponent(creds.u)}&password=${encodeURIComponent(creds.p)}&action=${encodeURIComponent(action)}${extraParams}`;
+      const r = await fetch(url);
+      return r.json();
+    }
+
+    function guardarFavs() {
+      localStorage.setItem("vlixtv_favs", JSON.stringify(favoritos));
+    }
+
+    function esFavorito(tipo, id) {
+      return favoritos.some(f => f.tipo === tipo && String(f.id) === String(id));
+    }
+
+    function toggleFavoritoItem(tipo, item) {
+      const id = tipo === "series" ? item.series_id : item.stream_id;
+      const idx = favoritos.findIndex(f => f.tipo === tipo && String(f.id) === String(id));
+      if (idx >= 0) favoritos.splice(idx, 1);
+      else favoritos.push({ tipo, id, item });
+      guardarFavs();
+      actualizarBotonesFav();
+      if (seccionActual === "favs") renderCatalogViews();
+    }
+
+    function toggleFavActualLive() {
+      if (!selectedLiveChannel) return;
+      toggleFavoritoItem("live", selectedLiveChannel);
+    }
+
+    function actualizarBotonesFav() {
+      const btnLive = document.getElementById("btn-live-fav");
+      if (selectedLiveChannel) {
+        const fav = esFavorito("live", selectedLiveChannel.stream_id);
+        btnLive.textContent = fav ? "★ En favoritos" : "☆ Favorito";
+        btnLive.className = fav ? "btn-ghost active" : "btn-ghost";
+      }
+      const btnDet = document.getElementById("det-fav-btn");
+      if (currentDetailItem) {
+        const id = currentDetailType === "series" ? currentDetailItem.series_id : currentDetailItem.stream_id;
+        const fav = esFavorito(currentDetailType, id);
+        btnDet.textContent = fav ? "★ En favoritos" : "☆ Favoritos";
+        btnDet.className = fav ? "btn-ghost active" : "btn-ghost";
+      }
+    }
+
+    function llenarDatosCuenta() {
+      const info = userInfoData || {};
+      document.getElementById("acc-user").textContent = info.username || creds.u || "-";
+      document.getElementById("acc-status").textContent = info.status || (info.auth === 1 ? "Activa" : "-");
+      if (info.exp_date) {
+        const ts = Number(info.exp_date);
+        const d = !Number.isNaN(ts) && ts > 0 ? new Date(ts * 1000).toLocaleDateString("es-MX") : String(info.exp_date);
+        document.getElementById("acc-exp").textContent = d;
+      } else {
+        document.getElementById("acc-exp").textContent = "Sin fecha / Ilimitada";
+      }
+      const act = info.active_cons ?? "0";
+      const max = info.max_connections ?? "-";
+      document.getElementById("acc-conn").textContent = `${act} / ${max}`;
+    }
+
+    async function recargarListas() {
+      dataCache = {
+        liveCats: null, liveItems: null,
+        vodCats: null, vodItems: null,
+        seriesCats: null, seriesItems: null
+      };
+      document.getElementById("stat-live").textContent = "Abrir TV →";
+      document.getElementById("stat-vod").textContent = "Abrir Pelis →";
+      document.getElementById("stat-series").textContent = "Abrir Series →";
+      if (seccionActual === "live" || seccionActual === "vod" || seccionActual === "series" || seccionActual === "favs") {
+        await irSeccion(seccionActual);
+      } else {
+        irSeccion("home");
+      }
+    }
+
+    async function entrar() {
+      const u = document.getElementById("user").value.trim();
+      const p = document.getElementById("pass").value.trim();
+      const msg = document.getElementById("msg");
+      if (!u || !p) { msg.textContent = "Escribe tu usuario y contraseña."; return; }
+
+      msg.textContent = "Conectando...";
+      try {
+        const r = await fetch(`${SERVIDOR}/player_api.php?username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`);
+        const data = await r.json();
+        if (data.user_info && data.user_info.auth === 1) {
+          creds = { u, p };
+          userInfoData = data.user_info;
+          llenarDatosCuenta();
+          document.getElementById("login-ui").style.display = "none";
+          document.getElementById("app-ui").style.display = "block";
+          document.getElementById("top-user").textContent = `Usuario: ${u}`;
+          irSeccion("home");
+        } else {
+          msg.textContent = "Datos incorrectos o cuenta vencida.";
+        }
+      } catch (e) {
+        msg.textContent = "El navegador bloqueó la conexión (revisa HTTPS o CORS del servidor).";
+      }
+    }
+
+    function ocultarVistasPrincipales() {
+      ["view-home", "view-account", "view-live", "view-vod", "view-detail", "view-player"].forEach(id => {
+        document.getElementById(id).style.display = "none";
+      });
+      ["nav-home", "nav-favs", "nav-live", "nav-vod", "nav-series", "nav-account"].forEach(id => {
+        document.getElementById(id).classList.remove("active");
+      });
+    }
+
+    async function irSeccion(sec) {
+      seccionActual = sec;
+      if (sec !== "live") liveVideo.pause();
+      if (sec !== "player") stageVideo.pause();
+
+      ocultarVistasPrincipales();
+      const navBtn = document.getElementById(`nav-${sec}`);
+      if (navBtn) navBtn.classList.add("active");
+
+      if (sec === "home") {
+        document.getElementById("top-title").textContent = "Inicio";
+        document.getElementById("top-badge").textContent = "VLIXTV";
+        document.getElementById("view-home").style.display = "block";
+        return;
+      }
+
+      if (sec === "account") {
+        llenarDatosCuenta();
+        document.getElementById("top-title").textContent = "Cuenta";
+        document.getElementById("top-badge").textContent = creds.u || "Perfil";
+        document.getElementById("view-account").style.display = "block";
+        return;
+      }
+
+      if (sec === "live") {
+        liveLimit = LOTE_INICIAL;
+        document.getElementById("top-title").textContent = "TV";
+        document.getElementById("top-badge").textContent = "En vivo";
+        document.getElementById("view-live").style.display = "flex";
+        await asegurarDatosLive();
+        renderLiveCats();
+        renderLiveChannels();
+        return;
+      }
+
+      if (sec === "vod" || sec === "series" || sec === "favs") {
+        catalogoModo = sec;
+        catalogLimit = LOTE_INICIAL;
+        document.getElementById("vod-search").value = "";
+        document.getElementById("view-vod").style.display = "flex";
+
+        if (sec === "vod") {
+          document.getElementById("top-title").textContent = "Pelis";
+          document.getElementById("top-badge").textContent = "VOD";
+          document.getElementById("vod-cats-panel").style.display = "flex";
+          await asegurarDatosVod();
+          renderCatalogCats(dataCache.vodCats || [], dataCache.vodItems || [], selectedVodCat, c => {
+            selectedVodCat = c;
+            catalogLimit = LOTE_INICIAL;
+            renderCatalogViews();
+          });
+        } else if (sec === "series") {
+          document.getElementById("top-title").textContent = "Series";
+          document.getElementById("top-badge").textContent = "Series";
+          document.getElementById("vod-cats-panel").style.display = "flex";
+          await asegurarDatosSeries();
+          renderCatalogCats(dataCache.seriesCats || [], dataCache.seriesItems || [], selectedSeriesCat, c => {
+            selectedSeriesCat = c;
+            catalogLimit = LOTE_INICIAL;
+            renderCatalogViews();
+          });
+        } else {
+          document.getElementById("top-title").textContent = "Favoritos";
+          document.getElementById("top-badge").textContent = `${favoritos.length} guardados`;
+          document.getElementById("vod-cats-panel").style.display = "none";
+        }
+        renderCatalogViews();
+      }
+    }
+
+    async function asegurarDatosLive() {
+      if (dataCache.liveCats !== null && dataCache.liveItems !== null) return;
+      document.getElementById("live-ch-list").innerHTML = `<div style="padding:12px;color:var(--muted);font-size:0.84rem;">Cargando canales...</div>`;
+      const [rc, ri] = await Promise.all([
+        apiGet("get_live_categories").catch(() => []),
+        apiGet("get_live_streams").catch(() => [])
+      ]);
+      dataCache.liveCats = Array.isArray(rc) ? rc : [];
+      dataCache.liveItems = Array.isArray(ri) ? ri : [];
+      document.getElementById("stat-live").textContent = `${dataCache.liveItems.length} canales`;
+    }
+
+    async function asegurarDatosVod() {
+      if (dataCache.vodCats !== null && dataCache.vodItems !== null) return;
+      document.getElementById("vod-count-label").textContent = "Cargando películas...";
+      const [rc, ri] = await Promise.all([
+        apiGet("get_vod_categories").catch(() => []),
+        apiGet("get_vod_streams").catch(() => [])
+      ]);
+      dataCache.vodCats = Array.isArray(rc) ? rc : [];
+      dataCache.vodItems = Array.isArray(ri) ? ri : [];
+      document.getElementById("stat-vod").textContent = `${dataCache.vodItems.length} títulos`;
+    }
+
+    async function asegurarDatosSeries() {
+      if (dataCache.seriesCats !== null && dataCache.seriesItems !== null) return;
+      document.getElementById("vod-count-label").textContent = "Cargando series...";
+      const [rc, ri] = await Promise.all([
+        apiGet("get_series_categories").catch(() => []),
+        apiGet("get_series").catch(() => [])
+      ]);
+      dataCache.seriesCats = Array.isArray(rc) ? rc : [];
+      dataCache.seriesItems = Array.isArray(ri) ? ri : [];
+      document.getElementById("stat-series").textContent = `${dataCache.seriesItems.length} series`;
+    }
+
+    function renderLiveCats() {
+      const items = dataCache.liveItems || [];
+      const cats = dataCache.liveCats || [];
+      const cont = document.getElementById("live-cat-list");
+      cont.innerHTML = "";
+
+      const allRow = document.createElement("div");
+      allRow.className = `cat-row ${selectedLiveCat === "ALL" ? "active" : ""}`;
+      allRow.innerHTML = `<span>Todos</span><span class="cat-count">${items.length}</span>`;
+      allRow.onclick = () => {
+        selectedLiveCat = "ALL";
+        liveLimit = LOTE_INICIAL;
+        renderLiveCats();
+        renderLiveChannels();
+      };
+      cont.appendChild(allRow);
+
+      cats.forEach(c => {
+        const cid = String(c.category_id);
+        const totalCat = items.filter(x => String(x.category_id) === cid).length;
+        const row = document.createElement("div");
+        row.className = `cat-row ${selectedLiveCat === cid ? "active" : ""}`;
+        row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.category_name}</span><span class="cat-count">${totalCat}</span>`;
+        row.onclick = () => {
+          selectedLiveCat = cid;
+          liveLimit = LOTE_INICIAL;
+          renderLiveCats();
+          renderLiveChannels();
+        };
+        cont.appendChild(row);
+      });
+    }
+
+    function resetLimitAndRenderLive() {
+      liveLimit = LOTE_INICIAL;
+      renderLiveChannels();
+    }
+
+    function renderLiveChannels() {
+      const items = dataCache.liveItems || [];
+      const cats = dataCache.liveCats || [];
+      const q = document.getElementById("live-search").value.trim().toLowerCase();
+      const cont = document.getElementById("live-ch-list");
+      cont.innerHTML = "";
+
+      const catObj = cats.find(c => String(c.category_id) === selectedLiveCat);
+      document.getElementById("live-cat-title").textContent = selectedLiveCat === "ALL" ? "Todos" : (catObj ? catObj.category_name : "Categoría");
+
+      const lista = items.filter(ch => {
+        const okCat = selectedLiveCat === "ALL" || String(ch.category_id) === selectedLiveCat;
+        const okQ = !q || String(ch.name || "").toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      document.getElementById("live-cat-count").textContent = lista.length;
+      const visibles = lista.slice(0, liveLimit);
+
+      visibles.forEach(ch => {
+        const row = document.createElement("div");
+        const active = selectedLiveChannel && String(selectedLiveChannel.stream_id) === String(ch.stream_id);
+        row.className = `ch-row ${active ? "active" : ""}`;
+
+        const iconUrl = limpiarUrlImagen(ch.stream_icon);
+        if (iconUrl) {
+          const img = document.createElement("img");
+          img.className = "ch-logo-sm";
+          img.src = iconUrl;
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.onerror = () => { img.replaceWith(crearLogoTexto(ch.name)); };
+          row.appendChild(img);
+        } else {
+          row.appendChild(crearLogoTexto(ch.name));
+        }
+
+        const span = document.createElement("span");
+        span.textContent = ch.name || "Canal";
+        span.style.overflow = "hidden";
+        span.style.textOverflow = "ellipsis";
+        span.style.whiteSpace = "nowrap";
+        row.appendChild(span);
+
+        row.onclick = () => reproducirCanalLive(ch);
+        cont.appendChild(row);
+      });
+
+      if (lista.length > visibles.length) {
+        const btn = document.createElement("button");
+        btn.className = "btn-more";
+        btn.textContent = `Cargar más (${lista.length - visibles.length} restantes)`;
+        btn.onclick = () => { liveLimit += LOTE_INICIAL; renderLiveChannels(); };
+        cont.appendChild(btn);
+      }
+    }
+
+    function crearLogoTexto(nombre) {
+      const d = document.createElement("div");
+      d.className = "ch-fallback-sm";
+      d.textContent = (nombre || "TV").slice(0, 3).toUpperCase();
+      return d;
+    }
+
+    function reproducirCanalLive(ch) {
+      selectedLiveChannel = ch;
+      renderLiveChannels();
+      actualizarBotonesFav();
+
+      document.getElementById("live-current-name").textContent = ch.name || "Canal";
+      document.getElementById("live-current-status").textContent = "Conectando señal en vivo...";
+
+      const overlay = document.getElementById("live-overlay");
+      const overlayImg = document.getElementById("live-overlay-img");
+      const overlayText = document.getElementById("live-overlay-text");
+      const iconUrl = limpiarUrlImagen(ch.stream_icon);
+
+      if (iconUrl) {
+        overlayImg.src = iconUrl;
+        overlayImg.style.display = "block";
+      } else {
+        overlayImg.style.display = "none";
+      }
+      overlayText.textContent = ch.name || "Canal";
+      overlay.classList.remove("hidden");
+
+      const url = `${SERVIDOR}/live/${encodeURIComponent(creds.u)}/${encodeURIComponent(creds.p)}/${ch.stream_id}.m3u8`;
+      if (hlsLive) { hlsLive.destroy(); hlsLive = null; }
+      liveVideo.pause();
+      liveVideo.removeAttribute("src");
+      liveVideo.load();
+
+      if (Hls.isSupported()) {
+        hlsLive = new Hls();
+        hlsLive.loadSource(url);
+        hlsLive.attachMedia(liveVideo);
+        hlsLive.on(Hls.Events.MANIFEST_PARSED, () => {
+          overlay.classList.add("hidden");
+          document.getElementById("live-current-status").textContent = "En vivo";
+          liveVideo.play().catch(() => {});
+        });
+        hlsLive.on(Hls.Events.ERROR, (_ev, data) => {
+          if (data.fatal) {
+            document.getElementById("live-current-status").textContent = "No disponible en navegador";
+          }
+        });
+      } else if (liveVideo.canPlayType("application/vnd.apple.mpegurl")) {
+        liveVideo.src = url;
+        liveVideo.play().then(() => {
+          overlay.classList.add("hidden");
+          document.getElementById("live-current-status").textContent = "En vivo";
+        }).catch(() => {});
+      }
+    }
+
+    function renderCatalogCats(cats, items, selectedCat, onSelect) {
+      const cont = document.getElementById("vod-cat-list");
+      cont.innerHTML = "";
+
+      const allRow = document.createElement("div");
+      allRow.className = `cat-row ${selectedCat === "ALL" ? "active" : ""}`;
+      allRow.innerHTML = `<span>Todos</span><span class="cat-count">${items.length}</span>`;
+      allRow.onclick = () => {
+        onSelect("ALL");
+        renderCatalogCats(cats, items, "ALL", onSelect);
+      };
+      cont.appendChild(allRow);
+
+      cats.forEach(c => {
+        const cid = String(c.category_id);
+        const cnt = items.filter(x => String(x.category_id) === cid).length;
+        const row = document.createElement("div");
+        row.className = `cat-row ${selectedCat === cid ? "active" : ""}`;
+        row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.category_name}</span><span class="cat-count">${cnt}</span>`;
+        row.onclick = () => {
+          onSelect(cid);
+          renderCatalogCats(cats, items, cid, onSelect);
+        };
+        cont.appendChild(row);
+      });
+    }
+
+    function resetLimitAndRenderCatalog() {
+      catalogLimit = LOTE_INICIAL;
+      renderCatalogViews();
+    }
+
+    function renderCatalogViews() {
+      const q = document.getElementById("vod-search").value.trim().toLowerCase();
+      const sideList = document.getElementById("vod-side-list");
+      const grid = document.getElementById("vod-grid");
+      const moreWrap = document.getElementById("vod-more-wrap");
+      sideList.innerHTML = "";
+      grid.innerHTML = "";
+      moreWrap.innerHTML = "";
+
+      let lista = [];
+      let tipoItem = catalogoModo;
+
+      if (catalogoModo === "vod") {
+        const items = dataCache.vodItems || [];
+        const cats = dataCache.vodCats || [];
+        const catObj = cats.find(c => String(c.category_id) === selectedVodCat);
+        document.getElementById("vod-cat-title").textContent = selectedVodCat === "ALL" ? "Todos" : (catObj ? catObj.category_name : "Categoría");
+        lista = items.filter(it => {
+          const okCat = selectedVodCat === "ALL" || String(it.category_id) === selectedVodCat;
+          const okQ = !q || String(it.name || it.title || "").toLowerCase().includes(q);
+          return okCat && okQ;
+        });
+      } else if (catalogoModo === "series") {
+        const items = dataCache.seriesItems || [];
+        const cats = dataCache.seriesCats || [];
+        const catObj = cats.find(c => String(c.category_id) === selectedSeriesCat);
+        document.getElementById("vod-cat-title").textContent = selectedSeriesCat === "ALL" ? "Todos" : (catObj ? catObj.category_name : "Categoría");
+        lista = items.filter(it => {
+          const okCat = selectedSeriesCat === "ALL" || String(it.category_id) === selectedSeriesCat;
+          const okQ = !q || String(it.name || it.title || "").toLowerCase().includes(q);
+          return okCat && okQ;
+        });
+      } else if (catalogoModo === "favs") {
+        document.getElementById("vod-cat-title").textContent = "Guardados";
+        lista = favoritos.filter(f => f.tipo === "vod" || f.tipo === "series").filter(f => {
+          const nom = f.item.name || f.item.title || "";
+          return !q || String(nom).toLowerCase().includes(q);
+        });
+      }
+
+      document.getElementById("vod-list-count").textContent = lista.length;
+      const visibles = lista.slice(0, catalogLimit);
+      document.getElementById("vod-count-label").textContent = `${visibles.length} de ${lista.length} títulos`;
+
+      const sideFrag = document.createDocumentFragment();
+      const gridFrag = document.createDocumentFragment();
+
+      visibles.forEach(entry => {
+        const it = catalogoModo === "favs" ? entry.item : entry;
+        const tipo = catalogoModo === "favs" ? entry.tipo : tipoItem;
+        const nombre = it.name || it.title || "Sin título";
+        const portada = limpiarUrlImagen(tipo === "series" ? (it.cover || it.stream_icon) : (it.stream_icon || it.cover));
+        const rating = it.rating || it.rating_5based || "";
+
+        const sRow = document.createElement("div");
+        sRow.className = "ch-row";
+        if (portada) {
+          const sImg = document.createElement("img");
+          sImg.className = "ch-poster-sm";
+          sImg.src = portada;
+          sImg.loading = "lazy";
+          sImg.decoding = "async";
+          sImg.onerror = () => {
+            const fb = document.createElement("div");
+            fb.className = "ch-fallback-poster";
+            fb.textContent = tipo === "series" ? "SER" : "VOD";
+            sImg.replaceWith(fb);
+          };
+          sRow.appendChild(sImg);
+        } else {
+          const fb = document.createElement("div");
+          fb.className = "ch-fallback-poster";
+          fb.textContent = tipo === "series" ? "SER" : "VOD";
+          sRow.appendChild(fb);
+        }
+        const sTxt = document.createElement("span");
+        sTxt.textContent = nombre;
+        sTxt.style.overflow = "hidden";
+        sTxt.style.textOverflow = "ellipsis";
+        sTxt.style.whiteSpace = "nowrap";
+        sRow.appendChild(sTxt);
+        sRow.onclick = () => abrirDetalle(it, tipo);
+        sideFrag.appendChild(sRow);
+
+        const card = document.createElement("div");
+        card.className = "poster-card";
+
+        const box = document.createElement("div");
+        box.className = "poster-img-box";
+
+        if (portada) {
+          const img = document.createElement("img");
+          img.src = portada;
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.onerror = () => {
+            img.remove();
+            const fb = document.createElement("span");
+            fb.style.color = "#64748b";
+            fb.style.fontSize = "0.78rem";
+            fb.textContent = tipo === "series" ? "SERIE" : "VOD";
+            box.appendChild(fb);
+          };
+          box.appendChild(img);
+        } else {
+          const fb = document.createElement("span");
+          fb.style.color = "#64748b";
+          fb.style.fontSize = "0.78rem";
+          fb.textContent = tipo === "series" ? "SERIE" : "VOD";
+          box.appendChild(fb);
+        }
+
+        if (rating && String(rating) !== "0") {
+          const pill = document.createElement("div");
+          pill.className = "rating-pill";
+          pill.textContent = `★ ${rating}`;
+          box.appendChild(pill);
+        }
+
+        const title = document.createElement("div");
+        title.className = "poster-title";
+        title.textContent = nombre;
+
+        card.appendChild(box);
+        card.appendChild(title);
+        card.onclick = () => abrirDetalle(it, tipo);
+        gridFrag.appendChild(card);
+      });
+
+      sideList.appendChild(sideFrag);
+      grid.appendChild(gridFrag);
+
+      if (lista.length > visibles.length) {
+        const btnSide = document.createElement("button");
+        btnSide.className = "btn-more";
+        btnSide.textContent = `Cargar más (${lista.length - visibles.length} restantes)`;
+        btnSide.onclick = () => { catalogLimit += LOTE_INICIAL; renderCatalogViews(); };
+        sideList.appendChild(btnSide);
+
+        const btnGrid = document.createElement("button");
+        btnGrid.className = "btn-more";
+        btnGrid.style.maxWidth = "260px";
+        btnGrid.style.margin = "18px auto 0";
+        btnGrid.style.display = "block";
+        btnGrid.textContent = `Mostrar más títulos (${lista.length - visibles.length} restantes)`;
+        btnGrid.onclick = () => { catalogLimit += LOTE_INICIAL; renderCatalogViews(); };
+        moreWrap.appendChild(btnGrid);
+      }
+    }
+
+    async function abrirDetalle(item, tipo) {
+      anteriorDeDetalle = seccionActual;
+      currentDetailItem = item;
+      currentDetailType = tipo;
+
+      ocultarVistasPrincipales();
+      document.getElementById("view-detail").style.display = "block";
+      document.getElementById("top-title").textContent = tipo === "series" ? "Detalle de serie" : "Detalle de película";
+
+      const nombre = item.name || item.title || "Sin título";
+      const portada = limpiarUrlImagen(tipo === "series" ? (item.cover || item.stream_icon) : (item.stream_icon || item.cover));
+
+      document.getElementById("det-tag").textContent = tipo === "series" ? "SERIE" : "PELÍCULA";
+      document.getElementById("det-title").textContent = nombre;
+      document.getElementById("det-meta").textContent = item.releaseDate || item.year ? `Estreno: ${item.releaseDate || item.year}` : "";
+      document.getElementById("det-plot").textContent = item.plot || "";
+
+      const coverImg = document.getElementById("det-cover");
+      coverImg.src = portada || "";
+
+      document.getElementById("det-fav-btn").onclick = () => toggleFavoritoItem(tipo, item);
+      actualizarBotonesFav();
+
+      const playBtn = document.getElementById("det-play-btn");
+      const seriesWrap = document.getElementById("det-series-wrap");
+      const simWrap = document.getElementById("det-similar-wrap");
+      simWrap.style.display = "none";
+
+      if (tipo === "vod") {
+        seriesWrap.style.display = "none";
+        playBtn.style.display = "inline-block";
+        playBtn.onclick = () => {
+          const ext = item.container_extension || "mp4";
+          const url = `${SERVIDOR}/movie/${encodeURIComponent(creds.u)}/${encodeURIComponent(creds.p)}/${item.stream_id}.${ext}`;
+          abrirReproductorAmplio(nombre, url);
+        };
+
+        const vodList = dataCache.vodItems || [];
+        const similares = vodList.filter(x => String(x.category_id) === String(item.category_id) && String(x.stream_id) !== String(item.stream_id)).slice(0, 6);
+        renderSimilares(similares, "vod", simWrap);
+
+        if (!item.plot) {
+          apiGet("get_vod_info", `&vod_id=${encodeURIComponent(item.stream_id)}`).then(info => {
+            if (info && info.info) {
+              if (info.info.plot) document.getElementById("det-plot").textContent = info.info.plot;
+              const extra = [info.info.releasedate, info.info.genre, info.info.cast].filter(Boolean).join(" • ");
+              if (extra) document.getElementById("det-meta").textContent = extra;
+            }
+          }).catch(() => {});
+        }
+      } else {
+        playBtn.style.display = "none";
+        seriesWrap.style.display = "block";
+        currentSeriesEpisodesBySeason = {};
+        document.getElementById("det-seasons").innerHTML = "";
+        document.getElementById("det-episodes").innerHTML = `<div class="ep-row"><span class="ep-sub">Cargando temporadas y episodios...</span></div>`;
+
+        try {
+          const info = await apiGet("get_series_info", `&series_id=${encodeURIComponent(item.series_id)}`);
+          if (info && info.info) {
+            if (info.info.plot) document.getElementById("det-plot").textContent = info.info.plot;
+            const extra = [info.info.releaseDate, info.info.genre, info.info.cast].filter(Boolean).join(" • ");
+            if (extra) document.getElementById("det-meta").textContent = extra;
+          }
+          const rawEps = info && info.episodes ? info.episodes : {};
+          if (Array.isArray(rawEps)) {
+            rawEps.forEach(ep => {
+              const s = String(ep.season || "1");
+              if (!currentSeriesEpisodesBySeason[s]) currentSeriesEpisodesBySeason[s] = [];
+              currentSeriesEpisodesBySeason[s].push(ep);
+            });
+          } else {
+            Object.keys(rawEps).forEach(s => {
+              currentSeriesEpisodesBySeason[String(s)] = Array.isArray(rawEps[s]) ? rawEps[s] : [];
+            });
+          }
+          renderTemporadasDetalle(nombre);
+        } catch (e) {
+          document.getElementById("det-episodes").innerHTML = `<div class="ep-row"><span class="ep-sub">No se pudieron cargar los episodios.</span></div>`;
+        }
+      }
+    }
+
+    function renderTemporadasDetalle(nombreSerie) {
+      const seasonsCont = document.getElementById("det-seasons");
+      seasonsCont.innerHTML = "";
+      const keys = Object.keys(currentSeriesEpisodesBySeason).filter(k => currentSeriesEpisodesBySeason[k].length > 0);
+      if (!keys.length) {
+        document.getElementById("det-episodes").innerHTML = `<div class="ep-row"><span class="ep-sub">Sin episodios disponibles.</span></div>`;
+        return;
+      }
+      currentSeason = keys[0];
+      keys.forEach(s => {
+        const btn = document.createElement("button");
+        btn.className = `season-btn ${s === currentSeason ? "active" : ""}`;
+        btn.textContent = `Temporada ${s}`;
+        btn.onclick = () => {
+          currentSeason = s;
+          renderTemporadasDetalle(nombreSerie);
+        };
+        seasonsCont.appendChild(btn);
+      });
+      renderEpisodiosDetalle(nombreSerie, currentSeason);
+    }
+
+    function renderEpisodiosDetalle(nombreSerie, seasonKey) {
+      const epCont = document.getElementById("det-episodes");
+      epCont.innerHTML = "";
+      const eps = currentSeriesEpisodesBySeason[seasonKey] || [];
+      eps.forEach((ep, idx) => {
+        const num = ep.episode_num || (idx + 1);
+        const row = document.createElement("div");
+        row.className = "ep-row";
+        row.innerHTML = `
+          <div>
+            <div class="ep-title">T${seasonKey} · Ep.${num}${ep.title ? " — " + ep.title : ""}</div>
+            <div class="ep-sub">${ep.info && ep.info.plot ? ep.info.plot : "Reproducir episodio"}</div>
+          </div>
+          <button class="btn-ghost">▶ Ver</button>
+        `;
+        row.onclick = () => {
+          const ext = ep.container_extension || "mp4";
+          const url = `${SERVIDOR}/series/${encodeURIComponent(creds.u)}/${encodeURIComponent(creds.p)}/${ep.id}.${ext}`;
+          abrirReproductorAmplio(`${nombreSerie} — T${seasonKey} · Ep.${num}`, url);
+        };
+        epCont.appendChild(row);
+      });
+    }
+
+    function renderSimilares(lista, tipo, wrap) {
+      const grid = document.getElementById("det-similar-grid");
+      grid.innerHTML = "";
+      if (!lista.length) { wrap.style.display = "none"; return; }
+      wrap.style.display = "block";
+      lista.forEach(it => {
+        const card = document.createElement("div");
+        card.className = "poster-card";
+        const box = document.createElement("div");
+        box.className = "poster-img-box";
+        const imgUrl = limpiarUrlImagen(it.stream_icon || it.cover);
+        if (imgUrl) {
+          const img = document.createElement("img");
+          img.src = imgUrl;
+          img.loading = "lazy";
+          img.decoding = "async";
+          box.appendChild(img);
+        }
+        const title = document.createElement("div");
+        title.className = "poster-title";
+        title.textContent = it.name || it.title || "";
+        card.appendChild(box);
+        card.appendChild(title);
+        card.onclick = () => abrirDetalle(it, tipo);
+        grid.appendChild(card);
+      });
+    }
+
+    function volverAlCatalogo() {
+      irSeccion(anteriorDeDetalle || catalogoModo);
+    }
+
+    function abrirReproductorAmplio(titulo, url) {
+      ocultarVistasPrincipales();
+      document.getElementById("view-player").style.display = "flex";
+      document.getElementById("top-title").textContent = "Reproductor";
+      document.getElementById("stage-title").textContent = titulo;
+
+      const st = document.getElementById("stage-status");
+      st.textContent = "Cargando reproducción...";
+      st.className = "stage-status";
+
+      if (hlsStage) { hlsStage.destroy(); hlsStage = null; }
+      stageVideo.pause();
+      stageVideo.removeAttribute("src");
+      stageVideo.load();
+
+      if (url.includes(".m3u8") && Hls.isSupported()) {
+        hlsStage = new Hls();
+        hlsStage.loadSource(url);
+        hlsStage.attachMedia(stageVideo);
+        hlsStage.on(Hls.Events.MANIFEST_PARSED, () => {
+          st.textContent = "Reproduciendo...";
+          stageVideo.play().catch(() => {});
+        });
+      } else {
+        stageVideo.src = url;
+        stageVideo.play().then(() => {
+          st.textContent = "Reproduciendo...";
+        }).catch(() => {
+          st.textContent = "Si no inicia o no tiene audio/imagen, el formato del archivo no es compatible con el navegador.";
+          st.className = "stage-status err";
+        });
+      }
+    }
+
+    function cerrarReproductorAmplio() {
+      stageVideo.pause();
+      if (hlsStage) { hlsStage.destroy(); hlsStage = null; }
+      ocultarVistasPrincipales();
+      document.getElementById("view-detail").style.display = "block";
+      document.getElementById("top-title").textContent = currentDetailType === "series" ? "Detalle de serie" : "Detalle de película";
+    }
+
+    function toggleFullscreen(videoId) {
+      const el = document.getElementById(videoId);
+      if (!el) return;
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      }
+    }
+  </script>
+</body>
+</html>
