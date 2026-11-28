@@ -178,7 +178,6 @@
     }
     .btn-more:hover { border-color: rgba(255,255,255,0.25); }
 
-    /* ESCENARIO LIVE TV ALINEADO ARRIBA */
     .live-stage {
       flex: 1; min-width: 0; height: 100%; padding: 16px 20px; display: flex; flex-direction: column;
       align-items: flex-start; justify-content: flex-start; background: #0b0e13; overflow-y: auto;
@@ -484,66 +483,4 @@
                 <span id="vod-cat-title">Todos</span>
                 <span id="vod-list-count" style="color:var(--muted);font-weight:400;">0</span>
               </div>
-              <input type="text" class="search-box" id="vod-search" placeholder="Buscar..." oninput="resetLimitAndRenderCatalog()" />
-            </div>
-            <div class="scroll-list" id="vod-side-list"></div>
-          </div>
-          <div class="vod-main">
-            <div class="vod-toolbar">
-              <div style="font-weight:700;font-size:0.92rem;" id="vod-count-label">Cargando...</div>
-              <div style="font-size:0.78rem;color:var(--muted);">Carga rápida por bloques de 60 títulos</div>
-            </div>
-            <div class="vod-grid-wrap">
-              <div class="poster-grid" id="vod-grid"></div>
-              <div id="vod-more-wrap"></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="detail-view" id="view-detail">
-          <div class="detail-box">
-            <button class="btn-back" onclick="volverAlCatalogo()">← Volver</button>
-            <div class="detail-hero">
-              <img class="detail-cover" id="det-cover" alt="" />
-              <div>
-                <div class="detail-tag" id="det-tag">PELÍCULA</div>
-                <h2 class="detail-title" id="det-title"></h2>
-                <div class="detail-meta" id="det-meta"></div>
-                <p class="detail-plot" id="det-plot"></p>
-                <div class="btn-group">
-                  <button class="btn-play-main" id="det-play-btn">▶ Reproducir</button>
-                  <button class="btn-ghost" id="det-fav-btn">☆ Favoritos</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="det-series-wrap" style="display:none;">
-              <div class="seasons-bar" id="det-seasons"></div>
-              <div class="ep-list" id="det-episodes"></div>
-            </div>
-
-            <div id="det-similar-wrap" style="display:none;">
-              <div class="similar-title">Títulos similares</div>
-              <div class="poster-grid" id="det-similar-grid"></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="player-stage-view" id="view-player">
-          <div class="stage-top">
-            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-              <button class="btn-ghost" onclick="cerrarReproductorAmplio()">← Volver</button>
-              <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="stage-title">Reproduciendo</strong>
-            </div>
-            <div class="btn-group">
-              <a class="btn-ghost" id="stage-ext-link" href="#" target="_blank" rel="noopener noreferrer">↗ Abrir en pestaña</a>
-              <button class="btn-ghost" onclick="toggleFullscreen('stage-video')">⛶ Ampliar</button>
-            </div>
-          </div>
-          <div class="stage-video-wrap">
-            <video id="stage-video" controls autoplay playsinline preload="metadata"></video>
-          </div>
-          <div class="stage-status" id="stage-status">Listo.</div>
-        </section>
-      </div>
-    </div>
+              <input type="
